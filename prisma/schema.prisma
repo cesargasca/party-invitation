@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum InvitationStatus {
+  CREATED
+  SENT
+  VIEWED
+}
+
+enum RsvpStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Family {
+  id           String      @id @default(cuid())
+  familyName   String
+  contactName  String
+  phone        String?
+  email        String?
+  notes        String?
+  maxAdults    Int         @default(2)
+  maxChildren  Int         @default(0)
+  invitation   Invitation?
+  rsvp         Rsvp?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Invitation {
+  id        String           @id @default(cuid())
+  familyId  String           @unique
+  token     String           @unique
+  status    InvitationStatus @default(CREATED)
+  sentAt    DateTime?
+  viewedAt  DateTime?
+  family    Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Rsvp {
+  id            String     @id @default(cuid())
+  familyId      String     @unique
+  status        RsvpStatus @default(PENDING)
+  adultsCount   Int        @default(0)
+  childrenCount Int        @default(0)
+  message       String?
+  respondedAt   DateTime?
+  family        Family     @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model EventConfig {
+  id             String      @id @default(cuid())
+  slug           String      @unique @default("main-event")
+  eventName      String
+  subtitle       String?
+  eventDate      DateTime
+  rsvpDeadlineAt DateTime
+  locationName   String
+  locationAddress String
+  mapsUrl        String?
+  heroImageUrl   String?
+  primaryColor   String      @default("#ba1524")
+  secondaryColor String      @default("#ffeef4")
+  accentColor    String      @default("#d1465a")
+  ctaLabel       String      @default("Confirmar asistencia")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
